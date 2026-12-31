@@ -1,4 +1,4 @@
-const SHELL_CACHE = "orbit-chat-shell-v1";
+const SHELL_CACHE = "orbit-chat-shell-v2";
 const SHELL = [
   "./",
   "./config.js",
