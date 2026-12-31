@@ -1,7 +1,7 @@
 // Orbit Chat standalone loader configuration.
 // Change ORBIT_NETWORK to "mainnet" only after publishing the app on Xahau mainnet
 // and filling in networks.mainnet.appAccount below.
-const ORBIT_NETWORK = "testnet";
+const ORBIT_NETWORK = "mainnet";
 
 const ORBIT_CONFIG = {
   network: ORBIT_NETWORK,
@@ -17,7 +17,7 @@ const ORBIT_CONFIG = {
     },
     mainnet: {
       networkId: 21337,
-      appAccount: "",
+      appAccount: "roRBitK2QzXpuVsHsMgyZ5UbLp2pQAaBf",
       endpoints: [
         "https://xahau.network",
         "https://xahau.org",

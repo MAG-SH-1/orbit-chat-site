@@ -1,0 +1,20 @@
+# Orbit Chat identity for orbitchat.cloud
+
+[[ACCOUNTS]]
+ADDRESS = "roRBitK2QzXpuVsHsMgyZ5UbLp2pQAaBf"
+NETWORK = "main"
+NAME = "Orbit Chat"
+DESC = "Orbit Chat app account on Xahau"
+ICON = "https://orbitchat.cloud/orbit-icon.png"
+
+[[ACCOUNTS]]
+ADDRESS = "rBmiQx9U6iXcWDHu8DRJpUrmzy5itceAus"
+NETWORK = "main"
+NAME = "Orbit Chat"
+DESC = "General public chat on Xahau"
+ICON = "https://orbitchat.cloud/orbit-icon.png"
+
+[[PRINCIPALS]]
+NAME = "Orbit Chat"
+WEBSITE = "https://orbitchat.cloud/"
+ICON = "https://orbitchat.cloud/orbit-icon.png"

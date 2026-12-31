@@ -461,10 +461,11 @@ function launch(result, offline) {
   let html = result.html;
   if (!/<html[\s>]/i.test(html) || !/<\/head>/i.test(html)) throw new Error("The ledger app is not a valid HTML page");
 
-  if (networkName === "testnet") {
+  if (networkName === "testnet" || networkName === "mainnet") {
+    const explorerHost = networkName === "mainnet" ? "https://xahauwin\\.com" : "https://testnet\\.xahauwin\\.com";
     const local = location.origin + location.pathname.replace(/index\.html$/, "");
     const re = new RegExp(
-      "([" + '"' + "'`])https://testnet\\.xahauwin\\.com/account/\\1\\s*\\+\\s*[\\w$]+\\s*\\+\\s*([" + '"' + "'`])#webapp#g=\\2"
+      "([" + '"' + "'`])" + explorerHost + "/account/\\1\\s*\\+\\s*[\\w$]+\\s*\\+\\s*([" + '"' + "'`])#webapp#g=\\2"
     );
     html = html.replace(re, () => JSON.stringify(local + "#g=").replace(/</g, "\\u003c"));
   }
