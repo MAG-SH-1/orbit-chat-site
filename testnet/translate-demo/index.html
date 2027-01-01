@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Orbit Chat — переводчик (прототип)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8ecf5;margin:0;padding:16px;max-width:720px;margin:auto}
+h1{font-size:20px}
+.note{color:#9aa6c3;font-size:13px}
+.settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+select,button,input{font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid #334;background:#161d33;color:#e8ecf5}
+.bubble{background:#1b2542;border-radius:14px;padding:10px 12px;margin:10px 0;max-width:85%}
+.who{font-size:12px;color:#8fb3ff}
+.text{margin:4px 0 6px;white-space:pre-wrap}
+.tr{font-size:13px;padding:3px 8px}
+.translation{margin-top:6px;color:#b9c6e6;font-style:italic;white-space:pre-wrap}
+#confirm{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center}
+#confirm[hidden]{display:none}
+#confirm .box{background:#161d33;padding:18px;border-radius:12px;max-width:360px}
+#log{white-space:pre-wrap;font-size:12px;color:#9aa6c3}
+</style>
+</head>
+<body>
+<h1>Orbit Chat — переводчик на устройстве (прототип)</h1>
+<p class="note">Движок Mozilla Bergamot (Firefox Translations) работает в браузере. Текст сообщений не отправляется в сеть. Отдельная страница, чат в блокчейне не изменён.</p>
+<div class="settings">
+<label for="mylang">Мой язык:</label>
+<select id="mylang"></select>
+<span id="langsrc" class="note"></span>
+</div>
+<div id="chat"></div>
+<div class="settings"><input id="custom" placeholder="Своё сообщение" size="36"><button id="add">Добавить</button></div>
+<div class="settings"><span id="cacheinfo" class="note"></span><button id="clearcache">Очистить кэш моделей</button></div>
+<pre id="log"></pre>
+<div id="confirm" hidden><div class="box"><p id="confirm-text"></p><button id="confirm-yes">Скачать</button> <button id="confirm-no">Отмена</button></div></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
