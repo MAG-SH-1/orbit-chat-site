@@ -41,8 +41,10 @@ function render() {
   if (!signedIn) return;
   $('accounts').innerHTML = detected.accounts.map(a => '<div class="mono">' + esc(short(a.addr)) + '</div>').join('');
   const groups = allGroups();
+  const nameCount = {};
+  for (const g of groups) nameCount[g.name] = (nameCount[g.name] || 0) + 1;
   $('groups').innerHTML = groups.length ? groups.map(g =>
-    '<label class="toggle"><span>' + esc(g.name) + ' <small>' + (g.isPublic ? 'public' : 'private') + '</small></span>' +
+    '<label class="toggle"><span>' + esc(g.name) + (nameCount[g.name] > 1 ? ' <span class="mono">·' + esc(g.addr.slice(-4)) + '</span>' : '') + ' <small>' + (g.isPublic ? 'public' : 'private') + '</small></span>' +
     '<input type="checkbox" role="switch" data-group="' + esc(g.addr) + '" ' + (groupEnabled(g) ? 'checked' : '') + '></label>').join('')
     : '<p class="muted small">No groups found on this device.</p>';
   $('dm').checked = prefs?.dm !== false;
