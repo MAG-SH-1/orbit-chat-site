@@ -35,13 +35,21 @@ function route(from, to) {
   throw new Error("Нет модели для " + from + " → " + to);
 }
 
+function cacheKey(file) {
+  return new URL("./model-cache/" + file.sha256, location.href).href;
+}
+
 async function cachedFile(file) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(file.url);
-  if (!hit) return null;
-  const buf = await hit.arrayBuffer();
-  if (buf.byteLength === file.size && (await sha256hex(buf)) === file.sha256) { net.cacheHits++; return buf; }
-  await cache.delete(file.url);
+  // Also read entries stored by the previous version under the local model URL.
+  const keys = [cacheKey(file), file.fallbackUrl || file.url];
+  for (const key of [...new Set(keys)]) {
+    const hit = await cache.match(key);
+    if (!hit) continue;
+    const buf = await hit.arrayBuffer();
+    if (buf.byteLength === file.size && (await sha256hex(buf)) === file.sha256) { net.cacheHits++; return buf; }
+    await cache.delete(key);
+  }
   return null;
 }
 
@@ -55,17 +63,56 @@ async function missingFor(steps) {
   return missing;
 }
 
+const failedSources = new Set();
 async function downloadFile(file) {
-  net.modelFetches++;
-  const res = await fetch(file.url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
-  if (!res.ok) throw new Error("Загрузка не удалась: " + res.status);
-  const buf = await res.arrayBuffer();
-  if (buf.byteLength !== file.size) throw new Error("Неверный размер " + file.name);
-  const h = await sha256hex(buf);
-  if (h !== file.sha256) throw new Error("SHA-256 не совпал: " + file.name);
-  const cache = await caches.open(CACHE);
-  await cache.put(file.url, new Response(buf, { headers: { "Content-Type": "application/octet-stream" } }));
-  return buf;
+  const urls = file.urls || [file.url];
+  let lastError = null;
+  for (let i = 0; i < urls.length; i++) {
+    const url = urls[i];
+    const origin = new URL(url, location.href).origin;
+    const last = i === urls.length - 1;
+    if (!last && failedSources.has(origin)) continue;
+    const controller = new AbortController();
+    // Reset the idle timeout whenever data arrives, so slow connections can still finish.
+    let timer = null;
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(), 30000); };
+    try {
+      net.modelFetches++;
+      arm();
+      const res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: controller.signal });
+      if (!res.ok) throw new Error("Загрузка не удалась: " + res.status);
+      const chunks = [];
+      let size = 0;
+      const reader = res.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        arm();
+        size += value.byteLength;
+        if (size > file.size) { controller.abort(); throw new Error("Неверный размер " + file.name); }
+        chunks.push(value);
+      }
+      if (size !== file.size) throw new Error("Неверный размер " + file.name);
+      const all = new Uint8Array(size);
+      let offset = 0;
+      for (const c of chunks) { all.set(c, offset); offset += c.byteLength; }
+      const buf = all.buffer;
+      const h = await sha256hex(buf);
+      if (h !== file.sha256) throw new Error("SHA-256 не совпал: " + file.name);
+      clearTimeout(timer);
+      const cache = await caches.open(CACHE);
+      await cache.put(cacheKey(file), new Response(buf, { headers: { "Content-Type": "application/octet-stream" } }));
+      return buf;
+    } catch (e) {
+      lastError = e;
+      log("Источник недоступен (" + origin + ", " + file.name + "): " + (e && e.message ? e.message : e));
+      // Store failures only for the source itself; don't retry it for every following file.
+      if (!last) failedSources.add(origin);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError || new Error("Загрузка не удалась: " + file.name);
 }
 
 // Backing that never touches the network for models: only verified cache entries.
@@ -132,6 +179,7 @@ export async function translateMessage(text, target, onStatus) {
     if (!ok) return { from, cancelled: true };
     onStatus && onStatus("Скачиваю модель…");
     const t0 = performance.now();
+    failedSources.clear();
     for (const m of missing) await downloadFile(m.file);
     downloadMs = performance.now() - t0;
   }
