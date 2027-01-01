@@ -487,6 +487,86 @@ function launch(result, offline) {
     const notice = '<div id="orbit-offline" role="status" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:8px 12px;border-radius:10px;background:#14224a;color:#dfe8ff;font:12px system-ui;text-align:center;box-shadow:0 2px 12px #0008">Could not load updates from Xahau. Showing the last saved version. <button type="button" onclick="location.reload()" style="font:inherit;cursor:pointer">Retry</button> <button type="button" aria-label="Dismiss" onclick="this.parentNode.remove()" style="font:inherit;cursor:pointer">×</button></div>';
     html = html.replace(/<\/body>/i, () => notice + "</body>");
   }
+  // Small link to the separate notifications add-on. Added after the ledger app passed verification.
+  const notifyUrl = networkName === "testnet" ? "https://orbitchat.cloud/testnet/notify/" : "https://orbitchat.cloud/notify/";
+  const notifyScript = "<script>(" + function (url) {
+    function add() {
+      if (document.getElementById("orbit-notify-link")) return;
+      const a = document.createElement("a");
+      a.id = "orbit-notify-link";
+      a.href = url;
+      a.title = "Notifications";
+      a.setAttribute("aria-label", "Notifications");
+      a.textContent = "🔔";
+      a.style.cssText = "position:fixed;z-index:40;width:30px;height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #2c3d6b;background:rgba(10,17,38,.88);color:#dfe8ff;font:15px/1 system-ui;text-decoration:none;opacity:.72;touch-action:manipulation;user-select:none;-webkit-user-select:none;left:8px;top:8px;";
+      document.body.appendChild(a);
+      let queued = false;
+      function place() {
+        queued = false;
+        const phone = document.querySelector(".phone");
+        const w = window.innerWidth, h = window.innerHeight;
+        const pr = phone ? phone.getBoundingClientRect() : { left: 0, right: w };
+        const size = 30;
+        let bars = Infinity;
+        for (const el of document.querySelectorAll(".nav, .composer")) {
+          const r = el.getBoundingClientRect();
+          if (r.height > 0 && r.top < bars) bars = r.top;
+        }
+        const bottom = Math.min(h, bars) - size - 8;
+        const candidates = [];
+        if (w - pr.right >= size + 16) candidates.push([pr.right + 8, 12]);
+        candidates.push(
+          [pr.right - size - 8, 4],
+          [pr.left + 8, 4],
+          [pr.left + 8, bottom],
+          [pr.right - size - 8, bottom],
+          [pr.left + 8, Math.round(h * 0.5)],
+          [pr.right - size - 8, Math.round(h * 0.5)]
+        );
+        const controls = [...document.querySelectorAll("button, a, input, textarea, select, label, [role=button], [role=switch], .nav, .composer")]
+          .filter(el => el !== a && !a.contains(el))
+          .map(el => el.getBoundingClientRect())
+          .filter(r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < h);
+        // Avoid covering text and images in the chat headers as well.
+        const walker = document.createTreeWalker(phone || document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!node.textContent.trim() || a.contains(node)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const r of range.getClientRects()) {
+            if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < h) controls.push(r);
+          }
+        }
+        const overlaps = (x, y) => controls.reduce((n, r) => {
+          const ox = Math.min(x + size, r.right) - Math.max(x, r.left);
+          const oy = Math.min(y + size, r.bottom) - Math.max(y, r.top);
+          return n + (ox > 0 && oy > 0 ? ox * oy : 0);
+        }, 0);
+        let best = candidates[0], bestScore = Infinity;
+        for (const c of candidates) {
+          const score = overlaps(c[0], c[1]);
+          if (score < bestScore) { best = c; bestScore = score; }
+          if (score === 0) break;
+        }
+        a.style.left = Math.max(0, Math.round(best[0])) + "px";
+        a.style.top = Math.max(0, Math.round(best[1])) + "px";
+      }
+      function schedule() {
+        if (!queued) { queued = true; setTimeout(place, 150); }
+      }
+      place();
+      new MutationObserver(records => {
+        if (records.some(r => !a.contains(r.target))) schedule();
+      }).observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("resize", schedule);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add, { once: true });
+    else add();
+  }.toString() + ")(" + JSON.stringify(notifyUrl) + ");" + "</" + "script>";
+  const bodyEnd = html.toLowerCase().lastIndexOf("</body>");
+  html = bodyEnd >= 0 ? html.slice(0, bodyEnd) + notifyScript + html.slice(bodyEnd) : html + notifyScript;
+
   document.open();
   document.write(html);
   document.close();

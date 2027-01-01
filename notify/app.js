@@ -136,7 +136,12 @@ async function enable() {
     await syncIfEnabled();
     if (sub) status('Notifications are on. You will be notified of new messages even when Orbit Chat is closed.');
   } catch (e) {
-    status('Could not turn on notifications: ' + e.message, true);
+    const msg = String(e && e.message || e);
+    if (navigator.brave && /push service error/i.test(msg)) {
+      status('Could not turn on notifications: ' + msg + '. In Brave, open brave://settings/privacy, enable "Use Google services for push messaging", restart Brave, then try again.', true);
+    } else {
+      status('Could not turn on notifications: ' + msg, true);
+    }
   }
 }
 
