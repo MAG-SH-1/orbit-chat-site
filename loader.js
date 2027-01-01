@@ -13,9 +13,14 @@ const retryBtn = document.getElementById("retry");
 const status = text => { if (statusEl) statusEl.textContent = text; };
 retryBtn.addEventListener("click", () => location.reload());
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register(new URL("./sw.js", base).href, { scope: base.pathname, updateViaCache: "none" })
-    .catch(e => console.warn("Service worker registration failed:", e));
+try {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register(new URL("./sw.js", base).href, { scope: base.pathname, updateViaCache: "none" })
+      .catch(e => console.warn("Service worker registration failed:", e));
+  }
+} catch (e) {
+  // Sandboxed frames, such as the xahauwin webapp, cannot access service workers.
+  console.warn("Service worker registration failed:", e);
 }
 
 const alphabet = String.fromCharCode(9, 10, 12, 13, ...Array.from({ length: 95 }, (_, i) => i + 32));
@@ -581,7 +586,36 @@ function launch(result, offline) {
   document.close();
 }
 
+// xahauwin runs on-ledger apps in a sandbox without storage or popups that escape the sandbox.
+// Ask the parent xahauwin page to open Orbit Chat in a normal browser tab.
+function showSandboxedNotice() {
+  const url = networkName === "testnet" ? "https://orbitchat.cloud/testnet/" : "https://orbitchat.cloud/";
+  const send = () => {
+    window.parent.postMessage({ xrplwinOpen: url }, "*");
+  };
+  status("This embedded view cannot sign in with Xaman. Open Orbit Chat in a new tab, then sign in there.");
+  const open = document.createElement("button");
+  open.type = "button";
+  open.id = "orbit-open-browser";
+  open.textContent = "Open Orbit Chat in a new tab";
+  open.addEventListener("click", send);
+  const address = document.createElement("p");
+  address.style.cssText = "margin-top:14px;user-select:all;-webkit-user-select:all;word-break:break-all";
+  address.textContent = url;
+  statusEl.after(open, address);
+  send();
+}
+
 async function start() {
+  if (window !== window.top) {
+    let storageBlocked = false;
+    try { window.localStorage.getItem("orbit-chat-storage-check"); }
+    catch (e) { storageBlocked = !!e && e.name === "SecurityError"; }
+    if (storageBlocked) {
+      showSandboxedNotice();
+      return;
+    }
+  }
   try {
     if (!cfg || !cfg.appAccount) throw new Error("Orbit Chat is not configured for " + networkName + " yet.");
     const cached = await readCache();
