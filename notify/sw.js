@@ -43,11 +43,8 @@ async function resync() {
   const sub = await self.registration.pushManager.getSubscription();
   if (!sub) return;
   const found = await detectChats(NETWORK);
-  if (!found.accounts.length) {
-    await fetch(API + 'unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON() }) }).catch(() => {});
-    await sub.unsubscribe().catch(() => {});
-    return;
-  }
+  // Never unsubscribe from the service worker: a transient read failure must not turn notifications off.
+  if (!found.supported || !found.accounts.length) return;
   const prefs = (await sget('prefs:' + NETWORK)) || { dm: true, groups: {} };
   const groups = new Map();
   for (const a of found.accounts) for (const g of a.groups) if (!groups.has(g.addr)) groups.set(g.addr, g);

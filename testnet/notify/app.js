@@ -88,12 +88,9 @@ async function api(path, body) {
 async function syncIfEnabled() {
   const sub = await currentSub();
   if (!sub) { updateButtons(null); return; }
-  if (!detected.accounts.length) {
-    // Signed out of Orbit Chat on this device: stop notifications.
-    await api('unsubscribe', { subscription: sub.toJSON() }).catch(() => {});
-    await sub.unsubscribe().catch(() => {});
-    updateButtons(null);
-    status('Orbit Chat is signed out on this device. Notifications were turned off.');
+  if (!detected.supported || !detected.accounts.length) {
+    // Do not change the subscription when the chat login cannot be read right now.
+    updateButtons(sub);
     return;
   }
   const body = payloadFor(sub);
