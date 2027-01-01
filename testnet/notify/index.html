@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-network="testnet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orbit Notify">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Orbit Chat Notifications</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#02040a;color:#dfe8ff;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+body{touch-action:manipulation}
+main{max-width:420px;margin:0 auto;padding:22px 18px 32px;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#14224a 0%,#060a18 62%,#02040a 100%)}
+img.logo{width:64px;height:64px;border-radius:16px;display:block;margin:4px auto 10px}
+h1{font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#8fb4ff;text-align:center;font-weight:600;margin:0}
+.sub{text-align:center;color:#8493b8;font-size:12px;margin-top:4px}
+.card{border:1px solid #24345f;border-radius:14px;background:#0a1126cc;padding:14px;margin-top:14px}
+h3{font-size:15px;margin:0 0 8px;color:#fff}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:14px;font-weight:600;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:#638fff;flex:none}
+small{font-weight:400;color:#8493b8;margin-left:4px}
+.btn{display:block;width:100%;margin-top:10px;padding:11px;border:1px solid #5275cf;border-radius:10px;background:#23499d;color:#fff;font:inherit;cursor:pointer}
+.btn.secondary{background:transparent}
+.btn[hidden],section[hidden],p[hidden]{display:none}
+.muted{color:#8a98bb}.small{font-size:12px;line-height:1.45}.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.status{margin-top:12px;font-size:13px;line-height:1.45;color:#b3c0df;min-height:18px}.status.bad{color:#ffd166}
+a{color:#a5c0ff}
+.row{display:flex;justify-content:space-between;font-size:14px;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="../icon-192.png" alt="">
+<h1>Orbit Chat Notifications</h1>
+<div class="sub" id="net"></div>
+
+<section id="signin" class="card" hidden>
+<p>Open Orbit Chat and sign in first.</p>
+<p class="small muted">This page finds your chat address and groups from Orbit Chat on this device. It does not ask for keys or passwords.</p>
+<a class="btn" id="open-chat" href="../" style="text-align:center;text-decoration:none">Open Orbit Chat</a>
+</section>
+
+<section id="main" hidden>
+<div class="card">
+<div class="row"><span>Notifications</span><b id="state">Off</b></div>
+<div class="row"><span>Chat address</span><span id="accounts"></span></div>
+<button class="btn" id="enable" type="button">Enable notifications</button>
+<button class="btn secondary" id="test" type="button" hidden>Send test notification</button>
+<button class="btn secondary" id="disable" type="button" hidden>Turn off notifications</button>
+<p class="status" id="status" role="status"></p>
+</div>
+<div class="card">
+<h3>Notify me about</h3>
+<label class="toggle"><span>Direct messages</span><input type="checkbox" id="dm" role="switch" checked></label>
+<div id="groups"></div>
+<p class="small muted">Private groups are on by default. Public groups, including the official Orbit Chat group, are off by default. You can change each one.</p>
+</div>
+<p class="small muted" id="ios" hidden>On iPhone and iPad, notifications work only when this page is added to the Home Screen. Tap Share, then Add to Home Screen, and open Orbit Chat Notifications from there.</p>
+<p class="small muted">Notifications show who wrote, not the message text. A small notification service checks the public Xahau ledger about once a minute, so a notification can arrive about a minute after the message. It stores this device's push address, your chat address and these choices. It does not receive your keys or message text.</p>
+<p class="small"><a id="back" href="../">Back to Orbit Chat</a></p>
+</section>
+</main>
+<script src="./detect.js"></script>
+<script src="./store.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
