@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#02040a;color:#dfe8ff;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
 body{touch-action:manipulation}
-main{max-width:420px;margin:0 auto;padding:22px 18px 32px;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#14224a 0%,#060a18 62%,#02040a 100%)}
+main{max-width:420px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px 32px;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#14224a 0%,#060a18 62%,#02040a 100%)}
 img.logo{width:64px;height:64px;border-radius:16px;display:block;margin:4px auto 10px}
 h1{font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#8fb4ff;text-align:center;font-weight:600;margin:0}
 .sub{text-align:center;color:#8493b8;font-size:12px;margin-top:4px}
@@ -28,11 +28,16 @@ small{font-weight:400;color:#8493b8;margin-left:4px}
 .muted{color:#8a98bb}.small{font-size:12px;line-height:1.45}.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .status{margin-top:12px;font-size:13px;line-height:1.45;color:#b3c0df;min-height:18px}.status.bad{color:#ffd166}
 a{color:#a5c0ff}
+.back-chat{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0 0 20px;padding:12px 16px;border:1px solid #8fb4ff;border-radius:12px;background:#315fc7;color:#fff;font-size:20px;font-weight:700;line-height:1.2;text-decoration:none;touch-action:manipulation;cursor:pointer}
+.back-chat:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.permission-hint{margin:12px 0 0;padding:10px 12px;border:1px solid #24345f;border-radius:10px;background:#101c3a;color:#dfe8ff;font-size:13px;line-height:1.45}
+.card:has(#enable[hidden]) .permission-hint{display:none}
 .row{display:flex;justify-content:space-between;font-size:14px;margin:4px 0}
 </style>
 </head>
 <body>
 <main>
+<a class="back-chat" id="back" href="/" lang="ru">← Назад в чат</a>
 <img class="logo" src="../icon-192.png" alt="">
 <h1>Orbit Chat Notifications</h1>
 <div class="sub" id="net"></div>
@@ -47,6 +52,7 @@ a{color:#a5c0ff}
 <div class="card">
 <div class="row"><span>Notifications</span><b id="state">Off</b></div>
 <div class="row"><span>Chat address</span><span id="accounts"></span></div>
+<p class="permission-hint" id="permission-hint"><span lang="ru">Когда браузер спросит разрешение, выберите „Разрешить всегда“. Разрешение „только пока сайт открыт“ отключит уведомления.</span><br><br><span lang="en">When your browser asks for permission, choose “Always allow”. Allowing notifications only while the site is open will turn notifications off.</span></p>
 <button class="btn" id="enable" type="button">Enable notifications</button>
 <button class="btn secondary" id="test" type="button" hidden>Send test notification</button>
 <button class="btn secondary" id="disable" type="button" hidden>Turn off notifications</button>
@@ -60,7 +66,6 @@ a{color:#a5c0ff}
 </div>
 <p class="small muted" id="ios" hidden>On iPhone and iPad, notifications work only when this page is added to the Home Screen. Tap Share, then Add to Home Screen, and open Orbit Chat Notifications from there.</p>
 <p class="small muted">Notifications show who wrote, not the message text. A small notification service checks the public Xahau ledger every two minutes, so a notification can arrive about two minutes after the message. It stores this device's push address, your chat address and these choices. It does not receive your keys or message text.</p>
-<p class="small"><a id="back" href="../">Back to Orbit Chat</a></p>
 </section>
 </main>
 <script src="./detect.js"></script>
