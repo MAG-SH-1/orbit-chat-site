@@ -515,15 +515,24 @@ function launch(result, offline) {
         const bottom = Math.min(h, bars) - size - 8;
         const candidates = [];
         if (w - pr.right >= size + 16) candidates.push([pr.right + 8, 12]);
+        // On screens with bottom navigation, use a free corner of that bar.
+        const nav = document.querySelector(".nav");
+        const nr = nav ? nav.getBoundingClientRect() : null;
+        if (nr && nr.height > 0) {
+          const y = nr.top + (nr.height - size) / 2;
+          candidates.push([nr.right - size - 8, y], [nr.left + 8, y], [nr.left + (nr.width - size) / 2, y]);
+        }
         candidates.push(
           [pr.right - size - 8, 4],
-          [pr.left + 8, 4],
+          [pr.left + 8, 4]
+        );
+        candidates.push(
           [pr.left + 8, bottom],
           [pr.right - size - 8, bottom],
           [pr.left + 8, Math.round(h * 0.5)],
           [pr.right - size - 8, Math.round(h * 0.5)]
         );
-        const controls = [...document.querySelectorAll("button, a, input, textarea, select, label, [role=button], [role=switch], .nav, .composer")]
+        const controls = [...document.querySelectorAll("button, a, input, textarea, select, label, [role=button], [role=switch], .composer")]
           .filter(el => el !== a && !a.contains(el))
           .map(el => el.getBoundingClientRect())
           .filter(r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < h);
